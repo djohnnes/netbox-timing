@@ -37,7 +37,7 @@ docker compose -f testing/compose.yaml -p timing-dev down -v
 
 ## Contributing
 
-Commit messages start with `OPL-02: ` and carry a `Signed-off-by` line (DCO 1.1).
+Commit messages start with `OPL-02:` followed by a space, and carry a `Signed-off-by` line (DCO 1.1).
 See the project's contributing guide in the `opl-netbox-plugins` repository.
 
 ## Licence

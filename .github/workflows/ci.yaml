@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install linters
-        run: python -m pip install ruff mypy
+        # The versions .pre-commit-config.yaml pins, so CI and the local hooks agree.
+        run: python -m pip install ruff==0.17.8 mypy==2.5.0
       - name: Ruff
         run: ruff check . && ruff format --check .
       - name: Mypy
