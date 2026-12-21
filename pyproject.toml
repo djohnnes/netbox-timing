@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netbox-timing"
+dynamic = ["version"]
+description = "NetBox plugin: Network timing: PTP and SyncE"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "David Johnnes" }]
+maintainers = [{ name = "David Johnnes" }]
+keywords = ["netbox", "netbox-plugin", "OPL-02"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Framework :: Django",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Telecommunications Industry",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pre-commit", "ruff", "mypy"]
+docs = ["mkdocs"]
+
+[project.urls]
+Homepage = "TBD"
+Documentation = "TBD"
+Source = "TBD"
+Issues = "TBD"
+Changelog = "TBD"
+
+[tool.setuptools.dynamic]
+version = { attr = "netbox_timing.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["netbox_timing*"]
+
+[tool.setuptools.package-data]
+netbox_timing = ["templates/**", "static/**", "locale/**/*.mo"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "D"]
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+"netbox_timing/migrations/*" = ["D", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["netbox_timing"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["^netbox_timing/migrations/"]

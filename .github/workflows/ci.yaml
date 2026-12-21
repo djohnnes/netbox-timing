@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install linters
+        run: python -m pip install ruff mypy
+      - name: Ruff
+        run: ruff check . && ruff format --check .
+      - name: Mypy
+        run: mypy netbox_timing
+
+  test:
+    name: Tests (${{ matrix.netbox-image }})
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every NetBox 4.7 release the plugin supports.
+        netbox-image:
+          - netboxcommunity/netbox:v4.7.6
+    env:
+      NETBOX_IMAGE: ${{ matrix.netbox-image }}
+      COMPOSE: docker compose -f testing/compose.yaml -p opl-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start NetBox with the plugin
+        run: $COMPOSE up -d --wait netbox
+      - name: System check
+        run: $COMPOSE exec -T netbox python manage.py check
+      - name: No missing migrations
+        run: $COMPOSE exec -T netbox python manage.py makemigrations netbox_timing --check --dry-run
+      - name: Tests
+        run: $COMPOSE exec -T netbox python manage.py test netbox_timing --noinput -v 2
+      - name: NetBox log
+        if: failure()
+        run: $COMPOSE logs netbox
+      - name: Stop NetBox
+        if: always()
+        run: $COMPOSE down -v
+
+  build:
+    name: Build
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: python -m pip install build twine && python -m build && twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/

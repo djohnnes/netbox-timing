@@ -1,0 +1,1 @@
+"""Tests of netbox-timing."""

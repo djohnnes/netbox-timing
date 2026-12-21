@@ -1,0 +1,7 @@
+netbox-timing (OPL-02 of the OPL NetBox plugins)
+Copyright 2026 David Johnnes and the OPL NetBox plugins contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product is a plugin for NetBox (https://github.com/netbox-community/netbox),
+which is licensed separately under the Apache License, Version 2.0.

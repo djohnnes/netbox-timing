@@ -1,0 +1,7 @@
+site_name: netbox-timing
+site_description: "Network timing: PTP and SyncE (OPL-02)"
+site_author: David Johnnes
+docs_dir: docs
+strict: true
+nav:
+  - Home: index.md

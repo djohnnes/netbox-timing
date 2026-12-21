@@ -1,0 +1,64 @@
+# NetBox 4.7 with this repository mounted read-only and the plugin enabled.
+# For development and CI only: every secret below is a throwaway test value.
+#
+#   docker compose -f testing/compose.yaml -p <project> up -d --wait netbox
+#   docker compose -f testing/compose.yaml -p <project> exec -T netbox python manage.py test netbox_timing
+#   docker compose -f testing/compose.yaml -p <project> down -v
+#
+# NETBOX_IMAGE selects the NetBox image (default below); NETBOX_PORT the host port.
+services:
+  netbox:
+    image: ${NETBOX_IMAGE:-netboxcommunity/netbox:v4.7.6}
+    pull_policy: missing
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: netbox-test-only
+      REDIS_HOST: redis
+      REDIS_DATABASE: "0"
+      REDIS_CACHE_HOST: redis
+      REDIS_CACHE_DATABASE: "1"
+      SECRET_KEY: "test-only-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ"
+      API_TOKEN_PEPPER_1: "test-only-pepper-0123456789abcdefghijklmnopqrstuvwxyz"
+      SKIP_SUPERUSER: "true"
+      DEVELOPER: "true"
+      MAX_DB_WAIT_TIME: "120"
+      PYTHONPATH: /opt/opl-plugin
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ..:/opt/opl-plugin:ro
+      - ./plugins.py:/etc/netbox/config/plugins.py:ro
+    ports:
+      - "127.0.0.1:${NETBOX_PORT:-8000}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/login/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 600s
+  postgres:
+    image: postgres:16-alpine
+    pull_policy: missing
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: netbox-test-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netbox -d netbox"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    pull_policy: missing
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

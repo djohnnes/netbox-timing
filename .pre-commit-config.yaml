@@ -1,0 +1,21 @@
+# Hook revisions are pinned to commits; the tag each commit carries is given beside it.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: 43728187883193f21b390f1d150b9e4c032f167a  # frozen: v2.5.0
+    hooks:
+      - id: mypy
+        files: ^netbox_timing/
+  - repo: local
+    hooks:
+      - id: opl-separation
+        name: OPL separation check
+        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && exec "$HOME/.config/opl-separation/check.sh" .'
+        language: system
+        pass_filenames: false
+        always_run: true
