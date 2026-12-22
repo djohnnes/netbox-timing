@@ -11,11 +11,3 @@ repos:
     hooks:
       - id: mypy
         files: ^netbox_timing/
-  - repo: local
-    hooks:
-      - id: opl-separation
-        name: OPL separation check
-        entry: bash -c 'cd "$(git rev-parse --show-toplevel)" && exec "$HOME/.config/opl-separation/check.sh" .'
-        language: system
-        pass_filenames: false
-        always_run: true

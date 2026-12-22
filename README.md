@@ -24,17 +24,6 @@ PLUGINS = ["netbox_timing"]
 
 Run `manage.py migrate` and restart NetBox. The package is not published yet.
 
-## Development
-
-```shell
-pre-commit install
-docker compose -f testing/compose.yaml -p timing-dev up -d --wait netbox
-docker compose -f testing/compose.yaml -p timing-dev exec -T netbox python manage.py test netbox_timing
-docker compose -f testing/compose.yaml -p timing-dev down -v
-```
-
-`testing/compose.yaml` starts NetBox 4.7 with this repository mounted and the plugin enabled.
-
 ## Community
 
 This project does not accept contributions (pull requests or patches); the code is
