@@ -35,10 +35,20 @@ docker compose -f testing/compose.yaml -p timing-dev down -v
 
 `testing/compose.yaml` starts NetBox 4.7 with this repository mounted and the plugin enabled.
 
-## Contributing
+## Community
 
-Commit messages start with `OPL-02:` followed by a space, and carry a `Signed-off-by` line (DCO 1.1).
-See the project's contributing guide in the `opl-netbox-plugins` repository.
+This project does not accept contributions (pull requests or patches); the code is
+maintained by its author alone. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- **Questions and news:** [Discussions](https://github.com/djohnnes/opl-netbox-plugins/discussions) in the `opl-netbox-plugins` repository serve
+  every plugin of the project. Discussions are off in this repository.
+- **Bugs:** use the bug report form under **Issues**. The maintainer reads the reports and
+  fixes confirmed bugs.
+- **Security:** report privately through **Security and quality > Report a vulnerability**
+  (see [SECURITY.md](SECURITY.md)), never in an issue.
+
+The project's code of conduct, in the `opl-netbox-plugins` repository, applies in issues
+and discussions.
 
 ## Licence
 
