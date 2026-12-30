@@ -1,7 +1,24 @@
 site_name: netbox-timing
-site_description: "Network timing: PTP and SyncE (OPL-02)"
+site_description: "Network timing: PTP and SyncE"
 site_author: David Johnnes
 docs_dir: docs
 strict: true
 nav:
   - Home: index.md
+  - Product page: product-page.md
+  - Tutorial: tutorial.md
+  - Installation: installation-runbook.md
+  - Plan:
+      - Models and fields: models.md
+      - Rules: rules.md
+  - Work with a plan:
+      - Pages and actions: pages.md
+      - Budget and warnings: budget-and-warnings.md
+      - Failure question: failure.md
+      - Drift check: drift.md
+      - Configuration for ptp4l: config-template.md
+  - Data exchange:
+      - CSV import and export: csv.md
+      - REST and GraphQL: api.md
+  - Permissions: permissions.md
+  - Limits: limits.md

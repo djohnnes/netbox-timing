@@ -1,0 +1,77 @@
+{% extends 'netbox_timing/timingdomain.html' %}
+{% load form_helpers %}
+{% load i18n %}
+{% load netbox_timing %}
+
+{% block title %}{{ object }} - {% trans "Failure question" %}{% endblock %}
+
+{% block content %}
+  <form action="" method="post">
+    {% csrf_token %}
+    <div class="card">
+      <h2 class="card-header">{% trans "What happens if this clock fails?" %}</h2>
+      <div class="card-body">
+        {% render_field form.clock %}
+        <div class="text-secondary">
+          {% trans "The answer comes from the source plan. It does not simulate how the clocks select their master, and it changes nothing." %}
+        </div>
+      </div>
+      <div class="card-footer text-end">
+        <button type="submit" class="btn btn-primary">{% trans "Show the effect" %}</button>
+      </div>
+    </div>
+  </form>
+  {% if result %}
+    <h2 class="mt-4">{% blocktrans trimmed with clock=result.clock|short %}If {{ clock }} fails{% endblocktrans %}</h2>
+    {% if result.hidden_rows %}
+      {% trans "Rows that you may not view took part in this answer. They are not named here." as hidden_text %}
+      {% include 'netbox_timing/inc/hidden_note.html' with text=hidden_text %}
+    {% endif %}
+    {% for group in groups %}
+      <div class="card">
+        <h2 class="card-header">
+          <span>{{ group.title }} {% if group.rows %}{% badge group.rows|length bg_color=group.color %}{% else %}{% badge 0 bg_color="gray" show_empty=True %}{% endif %}</span>
+        </h2>
+        {% if group.rows %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th scope="col">{% trans "Clock" %}</th>
+                  <th scope="col">{% trans "Role" %}</th>
+                  <th scope="col">{% trans "Rank" %}</th>
+                  <th scope="col">{% trans "Takes time from" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in group.rows %}
+                  <tr>
+                    <td>
+                      {{ row.clock|short_link }}
+                      {% if row.free_running %}{% trans "Free running" as free_running %}{% badge free_running bg_color="orange" %}{% endif %}
+                    </td>
+                    <td class="text-nowrap">{{ row.clock.get_role_display }}</td>
+                    <td>{{ row.rank|placeholder }}</td>
+                    <td>
+                      {% if row.upstream %}
+                        {{ row.upstream|short_link }}
+                      {% elif row.source %}
+                        {% include 'netbox_timing/inc/not_visible.html' %}
+                      {% elif row.clock.primary_reference %}
+                        {% blocktrans trimmed with reference=row.clock.get_primary_reference_display %}Own reference {{ reference }}{% endblocktrans %}
+                      {% else %}
+                        {{ ""|placeholder }}
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body text-muted">{{ group.empty }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endblock content %}

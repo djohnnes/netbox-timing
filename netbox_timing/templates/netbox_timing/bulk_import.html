@@ -1,0 +1,26 @@
+{% extends 'generic/bulk_import.html' %}
+{% load netbox_timing %}
+
+{% block head %}
+  {{ block.super }}
+  {# On a phone the table of the columns needs every pixel. What still does not fit is scrolled inside its card. #}
+  <style>
+    @media (min-width: 768px) {
+      .tab-content > .row wbr {
+        display: none;
+      }
+    }
+    @media (max-width: 767.98px) {
+      .tab-content > .row .card {
+        overflow-x: auto;
+      }
+      .tab-content > .row .card > .table > * > tr > * {
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+      }
+    }
+  </style>
+{% endblock head %}
+
+{# The panes of the tabs have to stay direct children of NetBox's .tab-content, so nothing may stand around them. #}
+{% block content %}{{ block.super|breakable_columns }}{% endblock content %}

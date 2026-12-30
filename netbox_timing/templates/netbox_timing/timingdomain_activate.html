@@ -1,0 +1,93 @@
+{% extends 'netbox_timing/timingdomain.html' %}
+{% load helpers %}
+{% load i18n %}
+{% load netbox_timing %}
+
+{% block title %}{{ object }} - {% trans "Activate clocks" %}{% endblock %}
+
+{% block extra_controls %}{% endblock extra_controls %}
+
+{% block content %}
+  {% if refusal %}
+    <div class="alert alert-danger bg-danger-subtle" role="alert">
+      <div>
+        <h4 class="alert-title">{% trans "Nothing was changed" %}</h4>
+        <div>{{ refusal.detail }}</div>
+        {% if other_failures %}
+          <ul class="mb-0">
+            {% for failure in other_failures %}
+              <li>
+                {% if failure.display %}{{ failure.display }}{% else %}{% blocktrans trimmed with id=failure.id %}ID {{ id }}{% endblocktrans %}{% endif %}:
+                {{ failure.reason }}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+  {% if hidden_rows %}
+    {% trans "This domain has planned clocks that you may not view. They are not listed and stay planned." as hidden_text %}
+    {% include 'netbox_timing/inc/hidden_note.html' with text=hidden_text %}
+  {% endif %}
+  <form action="" method="post">
+    {% csrf_token %}
+    <div class="card">
+      <h2 class="card-header">{% trans "Activate planned clocks" %}</h2>
+      {% if rows %}
+        <div class="card-body">
+          {% trans "The chosen clocks become active together. If one of them cannot become active, nothing is changed: take it out of the selection or correct the plan." %}
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th scope="col" class="w-1">
+                  <input type="checkbox" class="form-check-input" aria-label="{% trans "Choose all clocks" %}"{% if all_chosen %} checked{% endif %}
+                    onchange="this.closest('table').querySelectorAll('input[name=clocks]:enabled').forEach((box) => { box.checked = this.checked; })">
+                </th>
+                <th scope="col">{% trans "Clock" %}</th>
+                <th scope="col" class="text-wrap">{% trans "Reason why it cannot become active" %}</th>
+                <th scope="col">{% trans "Role" %}</th>
+                <th scope="col">{% trans "Primary reference" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr{% if row.reason %} class="bg-warning-subtle"{% endif %}>
+                  <td>
+                    <input type="checkbox" class="form-check-input" name="clocks" value="{{ row.clock.pk }}" aria-label="{{ row.clock|short }}"{% if row.chosen %} checked{% endif %}{% if not row.changeable %} disabled{% endif %}>
+                  </td>
+                  <td>{{ row.clock|short_link }}</td>
+                  <td style="min-width: 11rem">
+                    {% if not row.changeable %}
+                      {% trans "You may not change this clock." %}
+                    {% else %}
+                      {{ row.reason|placeholder }}
+                    {% endif %}
+                  </td>
+                  <td class="text-nowrap">{{ row.clock.get_role_display }}</td>
+                  <td>{{ row.clock.get_primary_reference_display|placeholder }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body text-muted">
+          {% if hidden_rows %}
+            {% trans "This domain has no planned clocks that you may view." %}
+          {% else %}
+            {% trans "This domain has no planned clocks." %}
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="text-end mb-3">
+      <a href="{{ object.get_absolute_url }}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+      {% if rows %}
+        <button type="submit" class="btn btn-primary">{% trans "Activate" %}</button>
+      {% endif %}
+    </div>
+  </form>
+{% endblock content %}

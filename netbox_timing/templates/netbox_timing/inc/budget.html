@@ -1,0 +1,54 @@
+{% load i18n %}
+{% load netbox_timing %}
+{% comment %}The budget result of one clock. Context: budget, a BudgetResult or None, and
+full_names, which is true on a page about several domains{% endcomment %}
+{% if budget %}
+  {% if budget.state == "within" and budget.missing_links %}
+    {# NetBox's badge does not wrap, and this text is too long for a phone. #}
+    <span class="badge text-bg-{{ budget.color }} text-wrap text-start lh-sm">
+      {% blocktrans trimmed count links=budget.missing_links %}
+        Within budget, {{ links }} link unknown
+      {% plural %}
+        Within budget, {{ links }} links unknown
+      {% endblocktrans %}
+    </span>
+  {% elif budget.state == "within" %}
+    {% trans "Within budget" as label %}
+    {% badge label bg_color=budget.color %}
+  {% elif budget.state == "over" %}
+    {% trans "Over budget" as label %}
+    {% badge label bg_color=budget.color %}
+  {% else %}
+    {% trans "Not judged" as label %}
+    {% badge label bg_color=budget.color %}
+  {% endif %}
+  {% if budget.sum_ns is not None %}
+    <span class="text-nowrap">{% blocktrans trimmed with sum=budget.sum_ns %}sum {{ sum }} ns{% endblocktrans %},</span>
+    <span class="text-nowrap">
+      {% if budget.over_by_ns is not None %}
+        {% blocktrans trimmed with over=budget.over_by_ns %}over by {{ over }} ns{% endblocktrans %}
+      {% else %}
+        {% blocktrans trimmed with remaining=budget.remaining_ns %}{{ remaining }} ns remaining{% endblocktrans %}
+      {% endif %}
+    </span>
+    {# The badge of a clock within its budget says this already. #}
+    {% if budget.missing_links and budget.state != "within" %}
+      <div class="text-secondary small">
+        {% blocktrans trimmed count links=budget.missing_links %}
+          {{ links }} link without a known time error is missing from the sum
+        {% plural %}
+          {{ links }} links without a known time error are missing from the sum
+        {% endblocktrans %}
+      </div>
+    {% endif %}
+  {% endif %}
+  {% if budget.reasons %}
+    <ul class="text-secondary small mb-0 ps-3">
+      {% for reason in budget.reasons %}
+        <li>{% if full_names %}{{ reason }}{% else %}{{ reason|short }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% else %}
+  {{ ""|placeholder }}
+{% endif %}

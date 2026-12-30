@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}Entries of a drift check file, in words. Context: entries{% endcomment %}
+<ul class="list-unstyled mb-0">
+  {% for entry in entries %}
+    <li>
+      {% include 'netbox_timing/inc/drift_entry.html' %}
+    </li>
+  {% endfor %}
+</ul>

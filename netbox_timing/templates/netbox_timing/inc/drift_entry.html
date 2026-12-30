@@ -1,0 +1,8 @@
+{% load i18n %}
+{% comment %}One entry of a drift check file, in words. Context: entry{% endcomment %}
+{% blocktrans trimmed with position=entry.position device=entry.device interface=entry.interface state=entry.state %}
+  Entry {{ position }}: {{ device }} {{ interface }}, state {{ state }}
+{% endblocktrans %}{% if entry.parent_device is not None %},
+  {% blocktrans trimmed with device=entry.parent_device interface=entry.parent_interface %}
+    parent {{ device }} {{ interface }}
+  {% endblocktrans %}{% endif %}

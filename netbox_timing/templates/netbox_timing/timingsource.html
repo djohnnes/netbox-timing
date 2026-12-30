@@ -1,0 +1,10 @@
+{% extends 'generic/object.html' %}
+{% load i18n %}
+
+{% block extra_controls %}
+  {% if perms.netbox_timing.change_timingsource and object.rank != 1 %}
+    <a href="{% url 'plugins:netbox_timing:timingsource_make_primary' pk=object.pk %}" class="btn btn-primary">
+      <i class="mdi mdi-arrow-up-bold-circle-outline" aria-hidden="true"></i> {% trans "Make primary" %}
+    </a>
+  {% endif %}
+{% endblock extra_controls %}

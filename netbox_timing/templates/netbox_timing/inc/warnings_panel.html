@@ -1,0 +1,49 @@
+{% load i18n %}
+{% load netbox_timing %}
+{% comment %}The warnings about a plan. Context: warnings, warnings_hidden, and
+full_names, which is true on a page about several domains{% endcomment %}
+<div class="card">
+  <h2 class="card-header">{% trans "Warnings" %}</h2>
+  {% if warnings %}
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Kind" %}</th>
+            <th scope="col">{% trans "Message" %}</th>
+            <th scope="col" class="w-25">{% trans "Concerns" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for warning in warnings %}
+            <tr>
+              <td>
+                {% if warning.neutral %}
+                  {# Only the check of the hops gives neutral lines, and nothing was found in them. #}
+                  {% trans "Hop not judged" as not_judged %}
+                  {% badge not_judged bg_color="gray" %}
+                {% else %}
+                  {% badge warning.label bg_color="yellow" %}
+                {% endif %}
+              </td>
+              <td{% if warning.neutral %} class="text-secondary"{% endif %}>{% if full_names %}{{ warning.message }}{% else %}{{ warning.message|short }}{% endif %}</td>
+              <td>
+                <ul class="list-unstyled mb-0">
+                  {% for line in warning|concerned_rows %}<li>{{ line.label }}: <a href="{{ line.row.get_absolute_url }}" class="d-inline-block">{{ line.text|breakable }}</a></li>{% endfor %}
+                </ul>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif not warnings_hidden %}
+    <div class="card-body text-muted">{% trans "There are no warnings." %}</div>
+  {% endif %}
+  {% if warnings_hidden %}
+    <div class="card-body text-secondary">
+      <i class="mdi mdi-eye-off-outline me-1" aria-hidden="true"></i>
+      {% trans "Warnings that name rows you may not view are left out." %}
+    </div>
+  {% endif %}
+</div>

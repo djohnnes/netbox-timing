@@ -1,0 +1,56 @@
+{% extends 'netbox_timing/timingdomain.html' %}
+{% load helpers %}
+{% load i18n %}
+{% load netbox_timing %}
+
+{% block title %}{{ object }} - {% trans "Timing tree" %}{% endblock %}
+
+{% block content %}
+  {% if hidden_rows %}
+    {% trans "This domain holds rows that you may not view. They are not named here." as hidden_text %}
+    {% include 'netbox_timing/inc/hidden_note.html' with text=hidden_text %}
+  {% endif %}
+  <div class="card">
+    <h2 class="card-header">{% trans "Timing tree" %}</h2>
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Clock" %}</th>
+              <th scope="col">{% trans "Status" %}</th>
+              {% if has_budget %}<th scope="col">{% trans "Time-error budget" %}</th>{% endif %}
+              <th scope="col">{% trans "Upstream clock" %}</th>
+              <th scope="col">{% trans "Role" %}</th>
+              <th scope="col">{% trans "Primary reference" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr data-level="{{ row.level }}">
+                <td style="min-width: 7rem"><span class="text-nowrap">{% for dot in row.dots %}<i class="mdi mdi-circle-small" aria-hidden="true"></i>{% endfor %}{{ row.clock|short_link }}</span>{% if row.level > row.dots|length %} <span class="text-secondary text-nowrap">{% blocktrans with level=row.level %}level {{ level }}{% endblocktrans %}</span>{% endif %}</td>
+                <td>{% badge row.clock.get_status_display bg_color=row.clock.get_status_color %}</td>
+                {% if has_budget %}<td>{% include 'netbox_timing/inc/budget.html' with budget=row.node.budget %}</td>{% endif %}
+                <td class="text-nowrap">
+                  {% if row.node.upstream_hidden %}
+                    {% include 'netbox_timing/inc/not_visible.html' %}
+                  {% else %}
+                    {{ row.upstream|short_link|placeholder }}
+                  {% endif %}
+                </td>
+                <td class="text-nowrap">{{ row.clock.get_role_display }}</td>
+                <td>{{ row.clock.get_primary_reference_display|placeholder }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if has_budget %}<div class="card-footer text-secondary">{{ planning_note }}</div>{% endif %}
+    {% elif hidden_rows %}
+      <div class="card-body text-muted">{% trans "This domain has no clocks that you may view." %}</div>
+    {% else %}
+      <div class="card-body text-muted">{% trans "This domain has no clocks." %}</div>
+    {% endif %}
+  </div>
+  {% include 'netbox_timing/inc/warnings_panel.html' %}
+{% endblock content %}

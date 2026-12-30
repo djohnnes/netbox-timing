@@ -24,10 +24,14 @@ class PluginConfigTest(SimpleTestCase):
         self.assertIs(type(app_config), netbox_timing.config)
 
     def test_declared_attributes(self) -> None:
-        """Name, version, base URL and the NetBox 4.7 range are declared as documented."""
+        """Name, version and base URL are declared as documented."""
         app_config = apps.get_app_config("netbox_timing")
         self.assertEqual(app_config.name, "netbox_timing")
         self.assertEqual(app_config.version, netbox_timing.__version__)
         self.assertEqual(app_config.base_url, "timing")
+
+    def test_version_range(self) -> None:
+        """The plugin declares the NetBox releases 4.7.0 to 4.7.99."""
+        app_config = apps.get_app_config("netbox_timing")
         self.assertEqual(app_config.min_version, "4.7.0")
         self.assertEqual(app_config.max_version, "4.7.99")

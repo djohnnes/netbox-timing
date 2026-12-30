@@ -1,0 +1,153 @@
+{% extends 'dcim/device/base.html' %}
+{% load i18n %}
+
+{% block title %}{{ object }} - {% trans "Timing" %}{% endblock %}
+
+{% block content %}
+  {% if hidden_rows %}
+    {% trans "This device has clocks, ports or sources that you may not view. They are not named here." as hidden_text %}
+    {% include 'netbox_timing/inc/hidden_note.html' with text=hidden_text %}
+  {% endif %}
+  <div class="card">
+    <h2 class="card-header">{% trans "Clocks" %}</h2>
+    {% if clocks %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Clock" %}</th>
+              <th scope="col">{% trans "Status" %}</th>
+              {% if has_budget %}<th scope="col">{% trans "Time-error budget" %}</th>{% endif %}
+              <th scope="col">{% trans "Role" %}</th>
+              <th scope="col">{% trans "Primary reference" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in clocks %}
+              <tr>
+                <td>{{ row.clock|linkify }}</td>
+                <td>{% badge row.clock.get_status_display bg_color=row.clock.get_status_color %}</td>
+                {% if has_budget %}
+                  <td>
+                    {% if row.no_budget %}
+                      <span class="text-secondary">{{ row.no_budget }}</span>
+                    {% else %}
+                      {% include 'netbox_timing/inc/budget.html' with budget=row.budget %}
+                    {% endif %}
+                  </td>
+                {% endif %}
+                <td class="text-nowrap">{{ row.clock.get_role_display }}</td>
+                <td>{{ row.clock.get_primary_reference_display|placeholder }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if has_budget %}<div class="card-footer text-secondary">{{ planning_note }}</div>{% endif %}
+    {% elif hidden_rows %}
+      <div class="card-body text-muted">{% trans "This device has no clocks that you may view." %}</div>
+    {% else %}
+      <div class="card-body text-muted">{% trans "This device has no clocks." %}</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2 class="card-header">{% trans "Ports" %}</h2>
+    {% if ports %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Port" %}</th>
+              <th scope="col">{% trans "Clock" %}</th>
+              <th scope="col">{% trans "Master only" %}</th>
+              <th scope="col">{% trans "SyncE enabled" %}</th>
+              <th scope="col">{% trans "Quality level sent" %}</th>
+              <th scope="col">{% trans "Quality level expected" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in ports %}
+              <tr>
+                <td>
+                  {{ row.port|linkify:"interface" }}
+                  {% if row.elsewhere %}
+                    <div class="text-secondary small">{% trans "On another member of the virtual chassis" %}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if row.clock %}
+                    {{ row.clock|linkify }}
+                  {% else %}
+                    {% include 'netbox_timing/inc/not_visible.html' %}
+                  {% endif %}
+                </td>
+                <td>{% checkmark row.port.master_only %}</td>
+                <td>{% checkmark row.port.synce_enabled %}</td>
+                <td>{{ row.port.get_synce_ql_out_display|placeholder }}</td>
+                <td>{{ row.port.get_synce_ql_in_expected_display|placeholder }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card-body text-muted">
+        {% if hidden_rows %}{% trans "This device has no timing ports that you may view." %}{% else %}{% trans "This device has no timing ports." %}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2 class="card-header">{% trans "Sources" %}</h2>
+    {% if sources %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Clock" %}</th>
+              <th scope="col">{% trans "Rank" %}</th>
+              <th scope="col">{% trans "Receiving port" %}</th>
+              <th scope="col">{% trans "Upstream port" %}</th>
+              <th scope="col">{% trans "Link time error" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in sources %}
+              <tr>
+                <td>
+                  {% if row.clock %}
+                    {{ row.clock|linkify }}
+                  {% else %}
+                    {% include 'netbox_timing/inc/not_visible.html' %}
+                  {% endif %}
+                </td>
+                <td>{{ row.source|linkify:"rank" }}</td>
+                <td>
+                  {% if row.port %}
+                    {{ row.port|linkify:"interface" }}
+                  {% else %}
+                    {% include 'netbox_timing/inc/not_visible.html' %}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if row.upstream %}
+                    {{ row.upstream|linkify }}
+                  {% else %}
+                    {% include 'netbox_timing/inc/not_visible.html' %}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if row.source.link_time_error_ns is not None %}{{ row.source.link_time_error_ns }} ns{% else %}{{ ""|placeholder }}{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card-body text-muted">
+        {% if hidden_rows %}{% trans "This device has no timing sources that you may view." %}{% else %}{% trans "This device has no timing sources." %}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  {% include 'netbox_timing/inc/warnings_panel.html' %}
+{% endblock content %}

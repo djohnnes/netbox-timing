@@ -1,0 +1,73 @@
+{% extends 'netbox_timing/timingsource.html' %}
+{% load i18n %}
+
+{% block title %}{{ object }} - {% trans "Make primary" %}{% endblock %}
+
+{% block extra_controls %}{% endblock extra_controls %}
+
+{% block content %}
+  {% if refusal %}
+    <div class="alert alert-danger bg-danger-subtle" role="alert">
+      <div>
+        <h4 class="alert-title">{% trans "Nothing was changed" %}</h4>
+        <div>{{ refusal.detail }}</div>
+        {% if refusal.failures %}
+          <ul class="mb-0">
+            {% for failure in refusal.failures %}
+              <li>{% if failure.display %}{{ failure.display }}: {% endif %}{{ failure.reason }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+  {% if hidden_rows %}
+    {% trans "This clock has sources that you may not view. They are not listed." as hidden_text %}
+    {% include 'netbox_timing/inc/hidden_note.html' with text=hidden_text %}
+  {% endif %}
+  <form action="" method="post">
+    {% csrf_token %}
+    <div class="card">
+      <h2 class="card-header">{% trans "Make this source primary" %}</h2>
+      <div class="card-body">
+        {% if object.rank == 1 %}
+          {% trans "This source already has rank 1. Nothing will be changed." %}
+        {% else %}
+          {% trans "This source gets rank 1, and one is added to the rank of every source that had a lower number." %}
+        {% endif %}
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Source" %}</th>
+              <th scope="col">{% trans "Upstream port" %}</th>
+              <th scope="col">{% trans "Rank now" %}</th>
+              <th scope="col">{% trans "Rank after the change" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr{% if row.source == object %} class="bg-primary-subtle fw-bold"{% endif %}>
+                <td>{{ row.source|linkify }}</td>
+                <td>
+                  {% if row.upstream %}
+                    {{ row.upstream|linkify }}
+                  {% else %}
+                    {% include 'netbox_timing/inc/not_visible.html' %}
+                  {% endif %}
+                </td>
+                <td>{{ row.source.rank }}</td>
+                <td>{{ row.new_rank }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer text-end">
+        <a href="{{ object.get_absolute_url }}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary">{% trans "Make primary" %}</button>
+      </div>
+    </div>
+  </form>
+{% endblock content %}

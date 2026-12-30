@@ -12,9 +12,9 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "David Johnnes" }]
 maintainers = [{ name = "David Johnnes" }]
-keywords = ["netbox", "netbox-plugin", "OPL-02"]
+keywords = ["netbox", "netbox-plugin", "ptp", "synce", "timing"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Framework :: Django",
     "Intended Audience :: System Administrators",
     "Intended Audience :: Telecommunications Industry",
@@ -33,11 +33,11 @@ dev = ["pre-commit", "ruff", "mypy"]
 docs = ["mkdocs"]
 
 [project.urls]
-Homepage = "TBD"
-Documentation = "TBD"
-Source = "TBD"
-Issues = "TBD"
-Changelog = "TBD"
+Homepage = "https://github.com/djohnnes/netbox-timing"
+Documentation = "https://github.com/djohnnes/netbox-timing/tree/main/docs"
+Source = "https://github.com/djohnnes/netbox-timing"
+Issues = "https://github.com/djohnnes/netbox-timing/issues"
+Changelog = "https://github.com/djohnnes/netbox-timing/blob/main/CHANGELOG.md"
 
 [tool.setuptools.dynamic]
 version = { attr = "netbox_timing.__version__" }
