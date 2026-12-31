@@ -9,6 +9,8 @@ follows, through which clocks, and with which profile, domain and priorities. It
 Precision Time Protocol (PTP) and, on the same ports, Synchronous Ethernet (SyncE). It holds the
 plan only: it does not measure anything and does not connect to a device.
 
+![Timing tree of a mobile network with the time-error budget of the clocks](docs/images/hero.png)
+
 It is one of the [OPL NetBox plugins](https://github.com/djohnnes/opl-netbox-plugins).
 
 ## What it does
